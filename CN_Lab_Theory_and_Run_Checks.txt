@@ -1,0 +1,360 @@
+COMPUTER NETWORKS LABS | THEORY, TERMINAL COMMANDS AND CHECKED RESULTS
+11 December 2026
+
+RUNNING FROM VS CODE OR A TERMINAL
+
+Open the DAA folder in VS Code and open the .cpp file you want. Choose
+Run Code from the play-button menu, or press Ctrl+Alt+N. For socket labs,
+the terminal shows the command formats and asks for the arguments. For lab
+5tcp, enter recv loss and leave it waiting. Open a second terminal and run:
+
+    cd "C:\Users\PRATHMESH\Desktop\DAA\5"
+    .\5tcp.exe send ABCD
+
+The final received message is ABCD. To start the receiver manually, run
+.\5tcp.exe recv loss in the first terminal. Ctrl+Shift+B builds the active
+source. Each rebuilt .exe is beside its .cpp and runs directly in CMD or
+PowerShell. To compile manually in a new DAA VS Code terminal, for example:
+
+    g++ -std=c++14 -pthread -static 5tcp.cpp -o 5tcp.exe -lws2_32
+
+Run that command from the 5 folder. Keep the library option after the source.
+The workspace selects the compiler at D:\cn-lab-check-d20f0ffbd\mingw64\bin.
+An existing terminal can keep its previous PATH until you open a new one.
+
+ORIGINAL PRACTICAL CHECK AND POWERSHELL EXAMPLES
+
+There are 14 programming practicals (33 C++ source files with their variants).
+All 33 compiled and passed the ordinary examples below with 64-bit MinGW-w64.
+Some have limitations on other inputs or on a physical LAN. Labs 2, 8, 9, 14
+and 15 have Packet Tracer projects. All six .pkt files require 9.0.0.0810.
+The installed version, 8.2.2.0400, rejected each file before simulation.
+
+For this check the compiler, freshly built programs, captures and media inputs
+were placed outside the DAA folder. Open PowerShell and enter these two lines
+in EACH terminal. Use the commands in the lab entries from that test folder.
+
+    $env:Path = 'D:\cn-lab-check-d20f0ffbd\mingw64\bin;' + $env:Path
+    Set-Location 'C:\Users\PRATHMESH\AppData\Local\Temp\cn-lab-check-d20f0ffbd'
+
+Use two terminals for socket programs. Start the receiver or server first.
+Ctrl+C stops a waiting server. For the sliding-window examples start a fresh
+receiver for each new message so that both peers start at sequence number 0.
+For a network capture, open cn-loopback.pcapng in Wireshark and use the port
+filter given below. Selecting a packet shows its headers and payload.
+
+To rebuild from the same test folder, set the source location once.
+
+    $src = 'C:\Users\PRATHMESH\Desktop\DAA'
+    g++ -std=c++14 "$src\1\1.cpp" -o .\1.exe
+    g++ -std=c++14 "$src\3\3.cpp" -o .\3.exe -lws2_32
+    g++ -std=c++14 "$src\18\18.cpp" -o .\18.exe -lws2_32 -pthread
+
+Use the first pattern for 1 and 17, the second for the other socket programs,
+and the third for 18 and 19. Match the source basename when compiling the s
+and tcp variants. The .exe files built in the test folder correspond to the
+named sources. An existing .exe in a lab folder may come from an older source.
+
+The default g++ on this PC is 32-bit MinGW 6.3. It built 20 of the 33 sources.
+Both variants of 10, 12, 13, 16, 18 and 19, plus 3tcp.cpp, failed with that
+compiler. The errors included missing Winsock declarations and std::thread.
+The original VS Code task pointed to a missing gcc.exe and omitted the
+Winsock link option. The original 13 prebuilt programs all failed to start
+with the default PATH. With compatible 64-bit runtime DLLs, 12 completed
+functional tests. The original 3.exe displayed its usage, but was no longer
+in its folder for the full peer test. All three lab 3 source builds were tested.
+The root error.cpp is a loose snippet containing non-C++ text and fails to
+compile. It is separate from the 33 lab sources.
+
+01  LINE CODING
+A bit clock divides time into bit periods. This program prints two voltage
+samples per bit so that a transition in the middle is visible. In NRZ-L the
+level encodes the bit. In NRZ-I a 1 toggles the previous level. AMI gives
+every 0 zero voltage and alternates the signs of successive 1s. Manchester
+always changes halfway through a bit. Differential Manchester also uses a
+start-of-bit transition for 0. The initial level and convention matter.
+
+Run .\1.exe, enter 1010, then choose 1 through 6 in turn. Verified output:
+    Unipolar NRZ              ++ 00 ++ 00
+    Polar NRZ                 ++ -- ++ --
+    NRZ inverted              ++ ++ -- --
+    Bipolar AMI               ++ 00 -- 00
+    Manchester                -+ +- -+ +-
+    Differential Manchester   +- +- -+ -+
+
+02  SMALL LAN, NETWORK COMMANDS AND SWITCH PORTS
+A switch learns source MAC addresses and forwards Ethernet frames within a
+VLAN. An access point bridges associated Wi-Fi clients onto the LAN. A router
+forwards IP packets between subnets. For a simple two-host example, assign
+192.168.10.1/24 and 192.168.10.2/24 to the hosts. Connect both to active
+access ports in the same VLAN. Use a gateway in that subnet for off-LAN
+traffic. ARP resolves a local IPv4 next hop to its MAC before unicast traffic.
+
+All ten listed Windows commands ran. Use ipconfig for addresses and masks,
+arp -a for cached neighbors, netstat -an for endpoints, nbtstat -n for local
+NetBIOS names, nslookup for DNS, and route print -4 for the routing table.
+ping tests reachability. tracert shows hops and pathping samples hop loss.
+A local nmap TCP connect check reported the chosen port closed when no server
+was listening. Loopback ping returned 2 of 2 replies. These local results
+leave the physical cabling, wireless association and hardware setup unverified.
+2.pkt could not open in 8.2.2. To verify the switch assignment in a compatible
+simulator, compare show vlan brief and show interfaces status with the connected
+ports, then ping between the configured end hosts.
+
+03  HAMMING CODE FOR 7- AND 8-BIT INPUT
+Reserve positions 1, 2, 4 and 8 for even parity. Each parity bit covers the
+positions whose binary index contains that bit. The failed parity checks form
+a syndrome. With one flipped bit, its value gives the bit position to invert.
+Four check bits cover either 7 or 8 data bits here. Plain Hamming decoding
+assumes at most one erroneous bit for reliable correction.
+
+    Receiver   .\3.exe recv
+    Sender     .\3.exe send A 7 5
+    Sender     .\3.exe send A 8 6
+
+Clean words and the two damaged words all decoded to A. The 7-bit test sent
+00101001001, found position 5 and restored 00100001001. The 8-bit test found
+position 6. The numbered and s builds use UDP port 5000 with fixed loopback.
+The comment at the end of 3s.cpp gives incompatible sender arguments. For
+3tcp.cpp the syntax really is .\3tcp.exe recv 5000 and
+.\3tcp.exe send 127.0.0.1 5000 A 7 5. Filter udp.port == 5000 or tcp.port == 5000.
+
+04  CRC AND RECOVERY
+Append three zeros to the data and divide by generator 1011 using XOR. Append
+the three-bit remainder to the original data. The receiver checks whether
+the new division leaves zero. A nonzero remainder detects corruption. This
+program recovers by requesting the original word again.
+
+    Receiver   .\4.exe recv
+    Sender     .\4.exe send 1011001 5
+
+Verified remainder 011 and codeword 1011001011. Flipping bit 5 produced
+1011101011, a NACK, a retry with the original codeword and then an ACK.
+The clean case received an ACK on the first attempt. Filter udp.port == 5001.
+The tcp variant uses TCP on the same port.
+
+05  ONE-BIT STOP-AND-WAIT ARQ
+Only one frame is outstanding. The sender alternates sequence numbers 0 and 1
+after matching ACKs. A lost ACK can cause a duplicate even when the receiver
+already has the data. The receiver must acknowledge that duplicate again
+without delivering its character twice.
+
+    Receiver   .\5.exe recv loss
+    Sender     .\5.exe send ABCD
+
+With the ACK for B suppressed, the sender retried B after a timeout. The
+receiver printed Duplicate frame discarded and finished with ABCD. The normal
+run also delivered ABCD. Filter udp.port == 5002, or tcp.port == 5002 for 5tcp.
+
+06  GO-BACK-N
+The sender can transmit four frames before receiving all their ACKs. A
+cumulative ACK covers all in-order frames through its sequence number.
+The receiver discards frames that arrive ahead of a gap. A timeout returns
+the sender to the oldest outstanding frame. Numbers cycle from 0 to 7.
+
+    Receiver   .\6.exe recv
+    Sender     .\6.exe send ABCDEFGHIJKL 2
+
+In the UDP loss test, frame 2 was omitted once. The sender went back to 2
+and resent 2, 3, 4 and 5. The receiver delivered ABCDEFGHIJKL once in order,
+including after sequence-number wraparound. Use -1 instead of 2 for no loss.
+Filter udp.port == 5003, or tcp.port == 5003 for 6tcp.
+
+07  SELECTIVE REPEAT
+Each frame has its own acknowledgment. The receiver buffers later frames
+within its window while it waits for a gap to be filled. The sender retries
+the missing frame. A window of four with eight sequence numbers lets the
+receiver distinguish the current window from the preceding one.
+
+    Receiver   .\7.exe recv
+    Sender     .\7.exe send ABCDEFGHIJKL 2
+
+The UDP receiver buffered the later frames. The sender retransmitted frame 2
+alone, and the receiver delivered ABCDEFGHIJKL in order. The clean case also
+passed. Filter udp.port == 5004, or tcp.port == 5004 for 7tcp. In the TCP
+variants of labs 5-7 the loss is simulated by the application above TCP.
+The main builds for labs 3-7 and 11 use fixed loopback addresses, limiting
+their supplied demonstrations to processes on the same computer.
+
+08  SINGLE-AREA OSPFv2
+OSPF routers form neighbor relationships, exchange link-state information
+and calculate shortest paths using interface costs. In a single-area lab,
+place participating links in the same area, usually area 0. Check interface
+addresses and masks, area membership and that the links are up.
+In Packet Tracer, show ip ospf neighbor should show the expected adjacency.
+show ip route ospf should show remote prefixes learned through OSPF. A ping
+between end hosts on different LANs tests forwarding and their gateways.
+8.pkt requires Packet Tracer 9.0.0.0810. Actual neighbors, routes and pings
+could not be verified here.
+
+09  RIP
+RIP advertises destination networks with a hop-count metric. A reachable
+route can have at most 15 hops. A metric of 16 means unreachable. RIPv2
+advertises subnet masks and supports classless routing. Check participating
+networks, matching RIP versions, interface addresses and end-host gateways.
+Use show ip protocols and show ip route rip, then ping a host on a remote
+LAN. A learned route normally carries the R code in the routing table.
+9.pkt requires Packet Tracer 9.0.0.0810. Its routes and pings remain unverified.
+
+10  TCP HELLO AND FILE TRANSFER
+The server binds, listens and accepts. The client connects. TCP delivers an
+ordered byte stream. This program uses a mode byte to select the operation.
+The client finishes its sending direction so the server can recognize the
+end of the request or file, then readies itself to receive the reply.
+
+    Server     .\10.exe server
+    Client     .\10.exe hello
+    Client     .\10.exe file "$src\10\sample.txt"
+
+Set $src as shown above in the client terminal. Both greetings arrived.
+The SHA-256 of received_file.txt matched the original sample.txt. Sending
+more bytes than one buffer can hold generally requires repeated send/recv
+calls. For a second machine the client accepts the server's IPv4 address
+after hello or after the filename. Filter tcp.port == 5005.
+
+11  TCP ARITHMETIC AND TRIGONOMETRIC CALCULATOR
+The client sends an operation and operands. The server parses the request,
+computes the result and sends it back. The trigonometric input is in degrees and
+the server converts it to radians. Division by zero and undefined
+trigonometric operations require explicit checks.
+
+    Server     .\11.exe server
+    Client     .\11.exe arith 10 + 20
+    Client     .\11.exe trig sin 30
+    Client     .\11.exe trig tan 90
+
+All six arithmetic operators and six trigonometric functions gave the expected
+results on the tested valid inputs. The examples above returned 30, 0.5 and
+Undefined result. Division by zero produced an error. Input validation has
+a reproducible gap: "arith 10 + 2x" returned 12 and "trig sin 30x" returned
+0.5 because the parser accepted the numeric prefix. Filter tcp.port == 5006.
+
+12  TCP AUDIO AND VIDEO TRANSFER
+Media files are binary data. Preserve each byte, including zero bytes, across
+all chunks. Matching file hashes verifies the content end to end. A successful
+connection or a matching filename alone provides much weaker evidence.
+
+    Receiver   .\12.exe recv
+    Sender     .\12.exe audio tone.mp3
+    Sender     .\12.exe video clip.mp4
+
+The supplied 12\audio.mp3 has 0 bytes and the folder contains no video sample.
+The tests used a generated MP3 tone (5,184 bytes) and MP4 clip (4,670 bytes).
+Both received files matched their originals by SHA-256. Filter tcp.port == 5007.
+
+13  UDP FILE TRANSFER
+UDP preserves each datagram boundary. The application supplies reliability
+with START, numbered DATA chunks, ACKs, retries and END. The receiver tracks
+the expected sequence and peer. It can acknowledge a previously received
+chunk without writing its bytes twice.
+
+    Receiver   .\13.exe recv
+    Sender     .\13.exe send script .\run-13\script.py
+    Sender     .\13.exe send text "$src\10\sample.txt"
+    Sender     .\13.exe send audio tone.mp3
+    Sender     .\13.exe send video clip.mp4
+
+The received script, text, MP3 and MP4 each matched the sender's SHA-256.
+The media transfers spanned several datagrams. These transfers used local
+peers. A remote receiver's IPv4 address can follow the filename. The script
+was transferred as data. Filter udp.port == 5008.
+
+14  WIRESHARK HEADER ANALYSIS ON WIRED AND WIRELESS NETWORKS
+Read the capture from the outside inward. The link header identifies the
+local link endpoints. IPv4 identifies the network endpoints, TTL and next
+protocol. TCP adds ports, sequence numbers, acknowledgments and flags.
+UDP adds ports, length and a checksum. Protocol values 6 and 17 select TCP
+and UDP. The link header exposed by a Wi-Fi driver can be Ethernet-format.
+
+A fresh Wi-Fi capture of this PC querying its DNS resolver contained 11
+Ethernet-format IPv4 frames, 2 UDP and 9 TCP. A matching DNS reply arrived
+over each transport. Open cn-wifi.pcapng and filter dns to see the requests
+and replies, or tcp to include connection setup and shutdown. This capture
+shows the headers exposed by the driver. Raw 802.11 radio headers were not
+captured. The physical Ethernet adapter was disconnected. Lab 17 supplies a
+saved Ethernet-format capture, whose physical medium is unconfirmed. Both
+14_1.pkt and 14_2.pkt also require Packet Tracer 9.0.0.0810.
+
+15  SUBNETTING AND IP ADDRESSING
+A prefix divides the network bits from the host bits. For an ordinary IPv4
+LAN, the all-zero host part is the network address and the all-one host part
+is the broadcast address. Example: dividing 192.168.10.0/24 into four /26
+networks gives a block size of 64 and 62 usable host addresses per subnet.
+
+    Network              Usable last octets       Broadcast last octet
+    192.168.10.0/26       1 through 62              63
+    192.168.10.64/26      65 through 126            127
+    192.168.10.128/26     129 through 190           191
+    192.168.10.192/26     193 through 254           255
+
+Assign the host and its gateway usable addresses in the same subnet. Test a
+same-subnet ping, then a ping through the router to another subnet. This
+address plan is a worked example. The plan saved in 15.pkt could not be tested
+because it requires Packet Tracer 9.0.0.0810.
+
+16  FORWARD AND REVERSE DNS
+Forward lookup maps a hostname to an IP address. Reverse DNS uses a PTR
+record, when present, to find a hostname for an IP. A full URL also contains
+a scheme and can include a port, path and query. DNS cannot reconstruct
+those components from an IP address. This program uses IPv4.
+
+    Run        .\16.exe
+    Choice 1   dns.google
+    Choice 2   8.8.8.8
+    Choice 3   exit the menu
+
+The observed answers were 8.8.8.8 and dns.google respectively. Localhost
+and invalid-IP checks also passed. A full URL entered at the domain prompt
+produced Domain not found. Enter only its hostname for a forward lookup.
+
+17  ANALYZING A SAVED ETHERNET PCAP IN C++
+Read the PCAP global header and each packet's record header. Ethernet's
+EtherType identifies IPv4 (0x0800). The IPv4 IHL field gives its length in
+32-bit words. Use that length to find TCP or UDP and read multibyte fields
+in network byte order. Classic PCAP and PCAPNG are different file formats.
+
+    Run        .\17.exe "$src\17\capture.pcap"
+
+Both source variants read 327 Ethernet/IPv4 packets. TShark independently
+reported 249 TCP, 70 UDP and 8 ICMP packets. The program's IP addresses and
+applicable transport ports agreed for every packet. The existing analysis.txt
+also reports 327. This parser expects a compatible classic Ethernet PCAP.
+Wireshark can read a wider range of encapsulations and file formats.
+
+18  MULTITHREADED TCP CHAT
+One thread receives while the other waits for keyboard input and sends.
+This allows both peers to talk without taking turns. The server accepts one
+client for a two-person chat. Coordinate shutdown so a waiting thread can
+finish and join.
+
+    Terminal A   .\18.exe server
+    Terminal B   .\18.exe client
+
+Both messages arrived in opposite directions. Typing exit, then pressing
+Enter at the other waiting prompt, ended the test. There is a framing bug:
+the receiver prints each recv result as a whole chat line. In a controlled
+test, sending "network " and "lab" as two pieces of the same logical line
+produced two separate Peer lines. TCP can also combine adjacent writes.
+A reliable chat protocol needs an agreed message delimiter or length, and
+buffering until a whole message arrives. Filter tcp.port == 5009.
+
+19  MULTITHREADED UDP CHAT
+Each peer binds a local port and sends datagrams to the other peer's port.
+A receive thread handles incoming datagrams while the main thread reads
+keyboard input. A receive timeout lets the thread periodically check for
+shutdown. Datagram boundaries preserve each message. Loss and ordering
+are left to the application.
+
+    Terminal A   .\19.exe 5010 5011
+    Terminal B   .\19.exe 5011 5010
+
+Both peers received the other's message and exited cleanly after exit and
+Enter. The optional third argument is the remote peer's IPv4 address.
+Filter udp.port == 5010 || udp.port == 5011.
+
+SCOPE OF THE RESULTS
+The capture of the lab programs contains 1,502 loopback packets (984 TCP,
+518 UDP). These are real packets between local processes. The separate Wi-Fi
+capture contains the resolver traffic from lab 14. A two-physical-PC run,
+cable preparation, and simulator forwarding on the supplied projects remain
+unverified. All test builds and receiver outputs were written outside DAA.
