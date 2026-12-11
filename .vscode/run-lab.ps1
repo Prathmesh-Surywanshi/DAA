@@ -19,7 +19,7 @@ $start.WorkingDirectory = $file.DirectoryName
 $start.UseShellExecute = $false
 
 # Line coding, DNS and the PCAP reader work with no command-line arguments.
-if ($file.Directory.Name -in '3','4','5','6','7','10','11','12','13','18','19') {
+if (($file.Directory.Name -split '_', 2)[0] -in '3','4','5','6','7','10','11','12','13','18','19') {
     $exeName = $file.BaseName + '.exe'
     & $exe | ForEach-Object { Write-Host ($_ -replace '\b[\w-]+\.exe\b', $exeName) }
     Write-Host "Start the receiver/server first. For its peer, open another terminal in $($file.DirectoryName) and run .\$exeName with the sender/client arguments."

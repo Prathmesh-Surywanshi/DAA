@@ -8,7 +8,7 @@ Run Code from the play-button menu, or press Ctrl+Alt+N. For socket labs,
 the terminal shows the command formats and asks for the arguments. For lab
 5tcp, enter recv loss and leave it waiting. Open a second terminal and run:
 
-    cd "C:\Users\PRATHMESH\Desktop\DAA\5"
+    cd "C:\Users\PRATHMESH\Desktop\DAA\5_STOP_AND_WAIT_ARQ"
     .\5tcp.exe send ABCD
 
 The final received message is ABCD. To start the receiver manually, run
@@ -18,7 +18,7 @@ PowerShell. To compile manually in a new DAA VS Code terminal, for example:
 
     g++ -std=c++14 -pthread -static 5tcp.cpp -o 5tcp.exe -lws2_32
 
-Run that command from the 5 folder. Keep the library option after the source.
+Run that command from the 5_STOP_AND_WAIT_ARQ folder. Keep the library option after the source.
 The workspace selects the compiler at D:\cn-lab-check-d20f0ffbd\mingw64\bin.
 An existing terminal can keep its previous PATH until you open a new one.
 
@@ -46,9 +46,9 @@ filter given below. Selecting a packet shows its headers and payload.
 To rebuild from the same test folder, set the source location once.
 
     $src = 'C:\Users\PRATHMESH\Desktop\DAA'
-    g++ -std=c++14 "$src\1\1.cpp" -o .\1.exe
-    g++ -std=c++14 "$src\3\3.cpp" -o .\3.exe -lws2_32
-    g++ -std=c++14 "$src\18\18.cpp" -o .\18.exe -lws2_32 -pthread
+    g++ -std=c++14 "$src\1_LINE_CODING_NRZ_MANCHESTER\1.cpp" -o .\1.exe
+    g++ -std=c++14 "$src\3_HAMMING_CODE\3.cpp" -o .\3.exe -lws2_32
+    g++ -std=c++14 "$src\18_TCP_MULTITHREADED_CHAT\18.cpp" -o .\18.exe -lws2_32 -pthread
 
 Use the first pattern for 1 and 17, the second for the other socket programs,
 and the third for 18 and 19. Match the source basename when compiling the s
@@ -204,7 +204,7 @@ end of the request or file, then readies itself to receive the reply.
 
     Server     .\10.exe server
     Client     .\10.exe hello
-    Client     .\10.exe file "$src\10\sample.txt"
+    Client     .\10.exe file "$src\10_TCP_HELLO_FILE_TRANSFER\sample.txt"
 
 Set $src as shown above in the client terminal. Both greetings arrived.
 The SHA-256 of received_file.txt matched the original sample.txt. Sending
@@ -238,7 +238,7 @@ connection or a matching filename alone provides much weaker evidence.
     Sender     .\12.exe audio tone.mp3
     Sender     .\12.exe video clip.mp4
 
-The supplied 12\audio.mp3 has 0 bytes and the folder contains no video sample.
+The supplied 12_TCP_AUDIO_VIDEO_TRANSFER\audio.mp3 has 0 bytes and the folder contains no video sample.
 The tests used a generated MP3 tone (5,184 bytes) and MP4 clip (4,670 bytes).
 Both received files matched their originals by SHA-256. Filter tcp.port == 5007.
 
@@ -250,7 +250,7 @@ chunk without writing its bytes twice.
 
     Receiver   .\13.exe recv
     Sender     .\13.exe send script .\run-13\script.py
-    Sender     .\13.exe send text "$src\10\sample.txt"
+    Sender     .\13.exe send text "$src\10_TCP_HELLO_FILE_TRANSFER\sample.txt"
     Sender     .\13.exe send audio tone.mp3
     Sender     .\13.exe send video clip.mp4
 
@@ -313,7 +313,7 @@ EtherType identifies IPv4 (0x0800). The IPv4 IHL field gives its length in
 32-bit words. Use that length to find TCP or UDP and read multibyte fields
 in network byte order. Classic PCAP and PCAPNG are different file formats.
 
-    Run        .\17.exe "$src\17\capture.pcap"
+    Run        .\17.exe "$src\17_CPP_PCAP_PACKET_ANALYZER\capture.pcap"
 
 Both source variants read 327 Ethernet/IPv4 packets. TShark independently
 reported 249 TCP, 70 UDP and 8 ICMP packets. The program's IP addresses and

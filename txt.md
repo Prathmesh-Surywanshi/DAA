@@ -28,10 +28,10 @@ set "samples=%TEMP%\cn-lab-check-d20f0ffbd"
 .\12.exe audio "%samples%\tone.mp3"
 .\12.exe video "%samples%\clip.mp4"
 
-For lab 13, open both terminals in folder 13, start its receiver, and paste these lines into terminal 2:
+For lab 13, open both terminals in folder 13_UDP_FILE_TRANSFER, start its receiver, and paste these lines into terminal 2:
 set "samples=%TEMP%\cn-lab-check-d20f0ffbd"
 .\13.exe send script "%samples%\run-13\script.py"
-.\13.exe send text "..\10\sample.txt"
+.\13.exe send text "..\10_TCP_HELLO_FILE_TRANSFER\sample.txt"
 .\13.exe send audio "%samples%\tone.mp3"
 .\13.exe send video "%samples%\clip.mp4"
 
@@ -39,8 +39,8 @@ set "samples=%TEMP%\cn-lab-check-d20f0ffbd"
 Try one file transfer first — lab 10
 1. In Wireshark, double-click Adapter for loopback traffic capture.
 2. Click the top bar labeled “Apply a display filter…”, type tcp.port == 5005, and press Enter. Leave the lower “Enter a capture filter…” box empty.
-3. In VS Code, right-click folder 10 → Open in Integrated Terminal. Type .\10.exe server and press Enter. Leave it waiting.
-4. Right-click folder 10 again → Open in Integrated Terminal. In this second terminal, type .\10.exe file sample.txt and press Enter.
+3. In VS Code, right-click folder 10_TCP_HELLO_FILE_TRANSFER → Open in Integrated Terminal. Type .\10.exe server and press Enter. Leave it waiting.
+4. Right-click folder 10_TCP_HELLO_FILE_TRANSFER again → Open in Integrated Terminal. In this second terminal, type .\10.exe file sample.txt and press Enter.
 5. Back in Wireshark, packet rows should appear. Click the red square near the top-left to stop. Right-click one of the TCP rows → Follow → TCP Stream. You should see the text sent from sample.txt and the server’s reply.
 Use the same loopback row for these other transfers when both terminals are on your laptop. Only the display filter changes:
 Practical	Type in the top display-filter bar
@@ -53,7 +53,7 @@ For lab 14 — which row do I click?
 For a live wireless capture, double-click Wi-Fi, the first row. For a live wired capture, connect the network cable and double-click Ethernet. Loopback is for traffic that stays inside your laptop.
 
 To practice lab 14 immediately, you already have a capture containing all four headers:
-1. In Wireshark, click File → Open and open C:\Users\PRATHMESH\Desktop\DAA\17\capture.pcap.
+1. In Wireshark, click File → Open and open C:\Users\PRATHMESH\Desktop\DAA\17_CPP_PCAP_PACKET_ANALYZER\capture.pcap.
 2. In the top display-filter bar, type tcp and press Enter. Click any packet row.
 3. In the packet details below, click the small arrows next to Ethernet II, Internet Protocol Version 4, and Transmission Control Protocol. Look for MAC addresses, IP addresses, and port numbers, respectively.
 4. Replace tcp with udp, press Enter, and click a packet. Expand User Datagram Protocol to see its source port, destination port, length, and checksum.
